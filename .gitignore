@@ -1,0 +1,4 @@
+*.docx
+venv/
+
+projet_BI/dev.duckdb
