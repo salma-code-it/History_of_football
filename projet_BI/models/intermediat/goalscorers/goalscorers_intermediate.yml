@@ -1,0 +1,218 @@
+
+version: 2
+
+models:
+
+  # 1. INT_GOALS_ENRICHED :1 row per recorded goal event
+
+  - name: int_goals_enriched
+
+    description: >
+      One row per recorded goal event, enriched with match link,
+      credited team, player and timing information.
+
+    columns:
+
+      - name: goal_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: match_date
+        data_tests:
+          - not_null
+
+      - name: credited_team
+        description: >
+          Team receiving the goal.
+          Own goals are credited to the opponent of the
+          team indicated in the original goalscorers file.
+        data_tests:
+          - not_null
+
+      - name: source_team
+        description: Team indicated in the original CSV.
+
+      - name: scoring_side
+        data_tests:
+          - accepted_values:
+              values:
+                - 'Home'
+                - 'Away'
+                - 'Unknown'
+
+      - name: goal_type
+        data_tests:
+          - accepted_values:
+              values:
+                - 'Regular goal'
+                - 'Penalty'
+                - 'Own goal'
+                - 'Unknown'
+
+      - name: match_link_status
+        data_tests:
+          - accepted_values:
+              values:
+                - 'Matched'
+                - 'Unmatched'
+
+  # 2. INT_MATCH_GOALS :1 row per match
+  - name: int_match_goals
+
+    description: >
+      One row per match with aggregated goal events.
+      Includes all matches from the results dataset.
+
+    columns:
+
+      - name: match_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('int_match_results')
+              field: match_key
+
+      - name: goals_total
+        description: Total recorded goal events.
+
+      - name: goals_credited_home
+        description: Recorded goals credited to the home team.
+
+      - name: goals_credited_away
+        description: Recorded goals credited to the away team.
+
+      - name: own_goals
+        description: Number of own goals.
+
+      - name: penalty_goals
+        description: Number of penalty goals.
+
+      - name: regular_goals
+        description: Number of regular goals.
+
+      - name: goal_data_status
+        description: >
+          Reconciliation of recorded goal events with
+          the official match score.
+
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Complete'
+                - 'Partial'
+                - 'Over-recorded'
+                - 'No goalscorer data'
+                - 'No goals (0-0)'
+                - 'Score attribution mismatch'
+      - name: score_attribution_matches
+        data_tests:
+          - not_null
+
+      - name: goals_with_unknown_scoring_side
+        data_tests:
+          - not_null
+
+  # 3. INT_TEAM_GOALS : 1 row per team per match
+
+  - name: int_team_goals
+
+    description: >
+      One row per team per match with recorded
+      and official goal statistics.
+
+    columns:
+
+      - name: team_match_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('int_match_results')
+              field: match_key
+
+      - name: team
+        data_tests:
+          - not_null
+
+      - name: venue_role
+        data_tests:
+          - accepted_values:
+              values:
+                - 'Home'
+                - 'Away'
+
+      - name: goal_data_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Complete'
+                - 'Partial'
+                - 'Over-recorded'
+                - 'No goalscorer data'
+
+
+  # 4. INT_PLAYER_GOALS :1 row per recorded scorer identity
+
+  - name: int_player_goals
+
+    description: >
+      Individual scoring statistics, excluding own goals.
+      Player identity is based on the recorded scorer name.
+
+    columns:
+
+      - name: player_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: scorer
+        data_tests:
+          - not_null
+
+      - name: total_goals
+        data_tests:
+          - not_null
+
+      - name: active_years
+        description: >
+          Number of distinct years in which the player scored.
+
+
+  # 5. INT_UNMATCHED_GOALS : 1 row per unmatched goal event
+  - name: int_unmatched_goals
+
+    description: >
+      Goal events without a unique match correspondence,
+      with the likely reason for the failed match.
+
+    columns:
+
+      - name: goal_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: match_link_status
+        data_tests:
+          - accepted_values:
+              values:
+                - 'Unmatched'
+
+      - name: unmatched_reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Ambiguous match in results'
+                - 'Home/away swapped vs results'
+                - 'Date mismatch (+/-1 day)'
+                - 'Match not found in results'

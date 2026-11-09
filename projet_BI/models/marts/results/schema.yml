@@ -1,0 +1,159 @@
+version: 2
+
+models:
+
+  - name: dim_date
+    description: "Calendrier continu, 1 ligne par jour entre le premier et le dernier match."
+    columns:
+      - name: date_key
+        description: "Date au format yyyymmdd."
+        tests: [unique, not_null]
+      - name: match_date
+        description: "Date du jour (type DATE)."
+        tests: [unique, not_null]
+
+  - name: dim_team
+    description: "1 ligne par équipe (noms bruts, pas encore harmonisés avec former_names)."
+    columns:
+      - name: team_key
+        tests: [unique, not_null]
+      - name: team_name
+        tests: [unique, not_null]
+
+  - name: dim_tournament
+    description: "1 ligne par tournoi, avec sa catégorie et son stade."
+    columns:
+      - name: tournament_key
+        tests: [unique, not_null]
+      - name: tournament_name
+        tests: [unique, not_null]
+      - name: tournament_category
+        tests: [not_null]
+      - name: tournament_stage
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Friendly', 'Qualification', 'Final tournament / competition']
+      - name: is_friendly
+        tests: [not_null]
+
+  - name: dim_location
+    description: "1 ligne par couple ville + pays hôte."
+    columns:
+      - name: location_key
+        tests: [unique, not_null]
+
+  - name: fct_matches
+    description: "Grain : 1 match. Table de faits centrale."
+    columns:
+      - name: match_key
+        tests: [unique, not_null]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: home_team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: away_team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: tournament_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+      - name: location_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+      - name: home_score
+        tests: [not_null]
+      - name: away_score
+        tests: [not_null]
+      - name: match_result
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Home Win', 'Away Win', 'Draw']
+
+  - name: fct_team_match_performance
+    description: "Grain : 1 équipe x 1 match (2 lignes par match)."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [match_key, team_key]
+    columns:
+      - name: match_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: opponent_team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: tournament_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+      - name: location_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+      - name: result
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Win', 'Draw', 'Loss']
+      - name: venue_role
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Home', 'Away']
+      - name: goals_for
+        tests: [not_null]
+      - name: goals_against
+        tests: [not_null]
+
+  - name: fct_team_statistics
+    description: "Grain : 1 équipe. Totaux historiques."
+    columns:
+      - name: team_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: total_matches
+        tests: [not_null]
