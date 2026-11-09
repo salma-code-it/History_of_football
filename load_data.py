@@ -13,6 +13,7 @@ files = {
     "shootouts": "shootouts.csv",
     "goalscorers": "goalscorers.csv",
     "former_names": "former_names.csv",
+    "ranking_fifa_historical": "ranking_fifa_historical.csv",
 }
 
 for table_name, filename in files.items():
@@ -27,7 +28,7 @@ for table_name, filename in files.items():
         f"""
         CREATE OR REPLACE TABLE raw_{table_name} AS
         SELECT *
-        FROM read_csv_auto('{csv_path_sql}',header = true,all_varchar = true)
+        FROM read_csv_auto('{csv_path_sql}',header = true)
         """
     )
 
