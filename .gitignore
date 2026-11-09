@@ -1,4 +1,7 @@
 *.docx
 venv/
 
-projet_BI/dev.duckdb
+*.duckdb
+
+analysis_tables/03_fifa_ranking.ipynb
+logs/
