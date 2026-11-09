@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables brutes chargées dans dev.duckdb.
+    schema: main
+    tables:
+      - name: raw_results
+        description: "1 ligne = 1 match international. Les scores n'incluent pas les tirs au but."
+        columns:
+          - name: date
+            description: Date du match.
+          - name: home_team
+            description: Équipe désignée à domicile (pas forcément dans son pays si neutral = true).
+          - name: away_team
+            description: Équipe adverse.
+          - name: home_score
+            description: Buts de l'équipe home (temps de jeu, sans tirs au but).
+          - name: away_score
+            description: Buts de l'équipe away (temps de jeu, sans tirs au but).
+          - name: tournament
+            description: Nom brut de la compétition.
+          - name: city
+            description: Ville du match.
+          - name: country
+            description: Pays où le match est joué (pays hôte, différent de home_team).
+          - name: neutral
+            description: Vrai si le match est sur terrain neutre.
+
+      - name: raw_goalscorers
+        description: >
+          1 ligne = 1 but. Contient 79 doublons exacts, 254 minutes 'NA' et 44 buteurs 'NA'
+          (chiffres de 02_goal_score.ipynb et du CSV).
+        columns:
+          - name: date
+            description: Date du match (type DATE).
+          - name: home_team
+            description: Équipe désignée à domicile.
+          - name: away_team
+            description: Équipe adverse.
+          - name: team
+            description: Équipe créditée du but (pour un own goal, l'équipe qui en bénéficie).
+          - name: scorer
+            description: Buteur. La valeur texte 'NA' signifie buteur inconnu.
+          - name: minute
+            description: "Minute du but, stockée en VARCHAR. 'NA' si inconnue. Valeurs de 1 à 122."
+          - name: own_goal
+            description: Vrai si le but est un but contre son camp.
+          - name: penalty
+            description: Vrai si le but est marqué sur penalty.
+      
+      - name: raw_shootouts
+        description: "1 séance de tirs au but. Non profilée dans 01_results_analysis.ipynb."
+      - name: raw_former_names
+        description: "Historique des changements de nom d'équipe. Non profilée dans 01_results_analysis.ipynb."

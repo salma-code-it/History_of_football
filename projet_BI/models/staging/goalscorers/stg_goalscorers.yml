@@ -1,0 +1,79 @@
+version: 2
+
+models:
+
+  - name: stg_goalscorers
+
+    description: >
+      Couche de staging des buts. 1 ligne = 1 but.
+      Les données sont typées, nettoyées et dédoublonnées : les doublons exacts sont supprimés
+      (1 ligne gardée) uniquement quand le buteur et la minute sont connus.
+      Les buts à buteur ou minute inconnus sont conservés, avec NULL.
+
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "team = home_team or team = away_team"
+      - dbt_utils.expression_is_true:
+          expression: "not (own_goal and penalty)"
+
+    columns:
+
+      - name: goal_id
+        description: "Identifiant technique du but (inclut un rang pour les lignes identiques conservées)."
+        tests:
+          - not_null
+          - unique
+
+      - name: match_id
+        description: >
+          Identifiant du match construit à partir de la date, de l'équipe à domicile et de l'équipe adverse.
+          Différent de match_key de results, qui inclut aussi le tournoi.
+        tests:
+          - not_null
+
+      - name: match_date
+        description: "Date du match."
+        tests:
+          - not_null
+
+      - name: home_team
+        description: "Équipe à domicile."
+        tests:
+          - not_null
+
+      - name: away_team
+        description: "Équipe adverse."
+        tests:
+          - not_null
+
+      - name: team
+        description: "Équipe créditée du but (pour un own goal, l'équipe qui en bénéficie)."
+        tests:
+          - not_null
+
+      - name: scorer
+        description: "Buteur. NULL quand il est inconnu dans la source (valeur 'NA')."
+
+      - name: minute
+        description: >
+          Minute du but, convertie en entier. NULL quand elle est inconnue (valeur 'NA').
+          Dans le fichier, toutes les autres valeurs sont des entiers de 1 à 122.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+
+      - name: own_goal
+        description: "Vrai si le but est un but contre son camp."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              quote: false
+
+      - name: penalty
+        description: "Vrai si le but est marqué sur penalty."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              quote: false

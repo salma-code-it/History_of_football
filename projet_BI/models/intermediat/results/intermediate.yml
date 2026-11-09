@@ -1,0 +1,264 @@
+
+version: 2
+
+models:
+
+  # 1. INT_MATCH_RESULTS: One row per football match
+
+  - name: int_match_results
+    description: >
+      Intermediate model containing enriched football match results.
+      It includes match information, goals, match outcomes,
+      tournament classification and result indicators.
+
+    columns:
+
+      - name: match_key
+        description: "Technical identifier of each match."
+        tests:
+          - not_null
+          - unique
+
+      - name: match_date
+        description: "Date when the match was played."
+        tests:
+          - not_null
+
+      - name: match_year
+        description: "Calendar year of the match."
+        tests:
+          - not_null
+
+      - name: match_decade
+        description: "Decade in which the match was played."
+
+      - name: home_team
+        description: "Name of the home team."
+        tests:
+          - not_null
+
+      - name: away_team
+        description: "Name of the away team."
+        tests:
+          - not_null
+
+      - name: home_score
+        description: "Number of goals scored by the home team."
+        tests:
+          - not_null
+
+      - name: away_score
+        description: "Number of goals scored by the away team."
+        tests:
+          - not_null
+
+      - name: tournament_name
+        description: "Original name of the tournament."
+
+      - name: city
+        description: "City where the match was played."
+
+      - name: host_country
+        description: "Country hosting the match."
+
+      - name: is_neutral
+        description: "Indicates whether the match was played on neutral ground."
+
+      - name: total_goals
+        description: "Total number of goals scored by both teams."
+
+      - name: goal_difference
+        description: "Difference between home team goals and away team goals."
+
+      - name: match_result
+        description: "Match outcome from the home team's perspective."
+
+      - name: tournament_category
+        description: "Broad category assigned to the tournament."
+
+      - name: tournament_stage
+        description: "Indicates whether the match is friendly, a qualification or part of a competition."
+
+      - name: is_friendly
+        description: "Boolean indicator identifying friendly matches."
+
+      - name: home_win_flag
+        description: "1 if the home team won, otherwise 0."
+
+      - name: away_win_flag
+        description: "1 if the away team won, otherwise 0."
+
+      - name: draw_flag
+        description: "1 if the match ended in a draw, otherwise 0."
+
+  # 2. INT_TEAM_MATCH_PERFORMANCE Two rows per match: one for each team
+
+  - name: int_team_match_performance
+    description: >
+      Intermediate model transforming match-level data into
+      team-level match performance. Each match produces two rows:
+      one for the home team and one for the away team.
+
+    columns:
+
+      - name: match_key
+        description: "Technical identifier linking the performance row to its match."
+        tests:
+          - not_null
+
+      - name: match_date
+        description: "Date when the match was played."
+        tests:
+          - not_null
+
+      - name: match_year
+        description: "Calendar year of the match."
+
+      - name: match_decade
+        description: "Decade in which the match was played."
+
+      - name: team
+        description: "Team whose performance is represented by this row."
+        tests:
+          - not_null
+
+      - name: opponent
+        description: "Opponent faced by the team."
+        tests:
+          - not_null
+
+      - name: venue_role
+        description: "Indicates whether the team played at home or away."
+        tests:
+          - not_null
+          - accepted_values:
+                values: ['Home', 'Away']
+
+      - name: goals_for
+        description: "Goals scored by the team."
+        tests:
+          - not_null
+
+      - name: goals_against
+        description: "Goals conceded by the team."
+        tests:
+          - not_null
+
+      - name: match_result
+        description: "Original match outcome from the home team's perspective."
+
+      - name: tournament_name
+        description: "Name of the tournament."
+
+      - name: tournament_category
+        description: "Broad category assigned to the tournament."
+
+      - name: tournament_stage
+        description: "Friendly, qualification or competition classification."
+
+      - name: is_friendly
+        description: "Indicates whether the match was friendly."
+
+      - name: city
+        description: "City where the match was played."
+
+      - name: host_country
+        description: "Country hosting the match."
+
+      - name: is_neutral
+        description: "Indicates whether the match was played on neutral ground."
+
+      - name: goal_difference
+        description: "Goals scored minus goals conceded by the team."
+
+      - name: result
+        description: "Result from the represented team's perspective: Win, Draw or Loss."
+
+      - name: win_flag
+        description: "1 if the represented team won, otherwise 0."
+
+      - name: draw_flag
+        description: "1 if the represented team drew, otherwise 0."
+
+      - name: loss_flag
+        description: "1 if the represented team lost, otherwise 0."
+
+      - name: clean_sheet_flag
+        description: "1 if the team conceded zero goals, otherwise 0."
+
+
+  # 3. INT_TEAM_STATISTICS : One row per team
+
+  - name: int_team_statistics
+    description: >
+      Aggregated historical statistics for each football team.
+      The model calculates matches played, wins, draws, losses,
+      goals, points, clean sheets, home and away matches,
+      neutral matches and performance percentages.
+
+    columns:
+
+      - name: team
+        description: "Unique name of the football team."
+        tests:
+          - not_null
+          - unique
+
+      - name: total_matches
+        description: "Total number of matches played by the team."
+        tests:
+          - not_null
+
+      - name: total_wins
+        description: "Total number of matches won."
+
+      - name: total_draws
+        description: "Total number of matches drawn."
+
+      - name: total_losses
+        description: "Total number of matches lost."
+
+      - name: total_goals_scored
+        description: "Total number of goals scored by the team."
+
+      - name: total_goals_conceded
+        description: "Total number of goals conceded by the team."
+
+      - name: total_goal_difference
+        description: "Difference between total goals scored and conceded."
+
+      - name: total_points
+        description: "Total points using three points for a win and one for a draw."
+
+      - name: total_clean_sheets
+        description: "Total number of matches in which the team conceded no goals."
+
+      - name: home_matches
+        description: "Number of matches played at home."
+
+      - name: away_matches
+        description: "Number of matches played away."
+
+      - name: neutral_matches
+        description: "Number of matches played on neutral ground."
+
+      - name: first_match_date
+        description: "Date of the first recorded match for the team."
+
+      - name: last_match_date
+        description: "Date of the most recent recorded match for the team."
+
+      - name: win_percentage
+        description: "Percentage of matches won."
+
+      - name: draw_percentage
+        description: "Percentage of matches drawn."
+
+      - name: loss_percentage
+        description: "Percentage of matches lost."
+
+      - name: average_goals_scored
+        description: "Average number of goals scored per match."
+
+      - name: average_goals_conceded
+        description: "Average number of goals conceded per match."

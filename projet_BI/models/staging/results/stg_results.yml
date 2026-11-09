@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_results
+    description: >
+      Résultats des matchs internationaux nettoyés et typés.
+      Grain : une ligne = un match.
+    columns:
+      - name: match_key
+        description: "Clé technique du match"
+        tests:
+          - not_null
+          - unique
+
+      - name: match_date
+        description: "Date du match"
+        tests:
+          - not_null
+
+      - name: home_team
+        description: "Équipe à domicile"
+        tests:
+          - not_null
+
+      - name: away_team
+        description: "Équipe à l'extérieur"
+        tests:
+          - not_null
+
+      - name: home_score
+        description: "Buts à domicile (Peut être nul si non joué ou mal formaté)"
+
+      - name: away_score
+        description: "Buts à l'extérieur (Peut être nul si non joué ou mal formaté)"
+
+      - name: tournament
+        description: "Nom original du tournoi"
+
+      - name: city
+        description: "Ville du match"
+
+      - name: country
+        description: "Pays du match"
+
+      - name: neutral
+        description: "Terrain neutre"

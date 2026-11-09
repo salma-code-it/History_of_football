@@ -1,0 +1,296 @@
+version: 2
+models:
+
+
+  - name: dim_player
+
+    description: >
+      One row per recorded scorer identity.
+      Identity is based on the normalized scorer name.
+      Own goals are excluded.
+
+    columns:
+
+      - name: player_key
+        description: Unique surrogate key for each player identity.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: player_name
+        description: Recorded player name.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_goal_type
+
+    description: >
+      Dimension describing the type of recorded goal.
+
+    columns:
+
+      - name: goal_type_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: goal_type
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values:
+                - 'Regular goal'
+                - 'Penalty'
+                - 'Own goal'
+                - 'Unknown'
+
+  - name: fct_goals
+
+    description: >
+      Grain: one recorded goal event linked to a match
+      from results. Unmatched events are kept separately.
+
+    columns:
+
+      - name: goal_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      - name: tournament_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+
+      - name: scoring_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: opponent_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: player_key
+        description: >
+          NULL for own goals and unknown scorers.
+        data_tests:
+          - relationships:
+              to: ref('dim_player')
+              field: player_key
+
+      - name: goal_type_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_goal_type')
+              field: goal_type_key
+
+      - name: scoring_side
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Home'
+                - 'Away'
+
+  - name: fct_match_goals
+
+    description: >
+      Grain: one match from results, enriched with
+      aggregated goalscorer events and data quality status.
+
+    columns:
+
+      - name: match_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      - name: home_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: away_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: tournament_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+
+      - name: goal_data_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Complete'
+                - 'Partial'
+                - 'Over-recorded'
+                - 'No goalscorer data'
+                - 'No goals (0-0)'
+
+  - name: fct_team_match_goals
+
+    description: >
+      Grain: one team per match.
+      Compares official goals and recorded goal events.
+
+    data_tests:
+
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - match_key
+            - team_key
+
+    columns:
+
+      - name: team_match_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      - name: team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: opponent_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+      - name: tournament_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+
+      - name: venue_role
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Home'
+                - 'Away'
+
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Win'
+                - 'Draw'
+                - 'Loss'
+
+      - name: goal_data_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Complete'
+                - 'Partial'
+                - 'Over-recorded'
+                - 'No goalscorer data'
+
+  - name: fct_player_statistics
+
+    description: >
+      Grain: one recorded player identity.
+      Historical scoring statistics excluding own goals.
+
+    columns:
+
+      - name: player_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_player')
+              field: player_key
+
+      - name: total_goals
+        data_tests:
+          - not_null
