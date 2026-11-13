@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_world_cups
+    description: >
+      Éditions de la Coupe du monde masculine, nettoyées et typées.
+      Grain : une ligne = une édition.
+      Les noms d'équipes sont bruts (ex. « Germany FR ») : ils ne sont pas encore
+      harmonisés avec results.
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "winner is null or runner_up is null or winner <> runner_up"
+    columns:
+      - name: world_cup_id
+        description: "Clé technique (hash de l'année)"
+        tests:
+          - not_null
+          - unique
+
+      - name: world_cup_year
+        description: "Année de l'édition"
+        tests:
+          - not_null
+          - unique
+          - dbt_utils.accepted_range:
+              min_value: 1930
+
+      - name: host_country
+        description: "Pays hôte (peut contenir deux pays, ex. Korea/Japan)"
+        tests:
+          - not_null
+
+      - name: winner
+        description: "Équipe championne du monde"
+
+      - name: runner_up
+        description: "Finaliste"
+
+      - name: third_place
+        description: "Troisième place"
+
+      - name: fourth_place
+        description: "Quatrième place"
+
+      - name: goals_scored
+        description: "Total de buts marqués durant l'édition"
+
+      - name: qualified_teams
+        description: "Nombre d'équipes qualifiées"
+
+      - name: matches_played
+        description: "Nombre de matchs joués"
+
+      - name: attendance
+        description: "Affluence totale (nombre entier, séparateurs de milliers retirés)"

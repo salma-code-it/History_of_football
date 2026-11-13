@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_shootouts
+    description: >
+      Grain : une séance de tirs au but rattachée à un match de fct_matches.
+      Les séances non retrouvées dans results (match_link_status = 'Unmatched') sont exclues.
+    columns:
+      - name: shootout_id
+        tests: [unique, not_null]
+      - name: match_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: tournament_key
+        tests:
+          - relationships:
+              to: ref('dim_tournament')
+              field: tournament_key
+      - name: location_key
+        tests:
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+      - name: winner_team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: loser_team_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+
+  - name: fct_team_shootouts
+    description: "Grain : une équipe, bilan historique des tirs au but."
+    columns:
+      - name: team_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key

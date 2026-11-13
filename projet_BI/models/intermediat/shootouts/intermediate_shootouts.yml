@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: int_shootouts
+    description: >
+      Séances de tirs au but rattachées au match de results (via date + équipes).
+      Grain : une ligne = une séance. Les séances non retrouvées dans results
+      restent présentes avec match_link_status = 'Unmatched'.
+    columns:
+      - name: shootout_id
+        tests: [not_null, unique]
+      - name: winner_side
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Home', 'Away']
+      - name: first_shooter_side
+        tests:
+          - accepted_values:
+              values: ['Home', 'Away', 'Unknown']
+      - name: match_link_status
+        tests:
+          - accepted_values:
+              values: ['Matched', 'Unmatched']
+      - name: shootout_data_status
+        description: "Consistent, Not a draw in results ou Match not found in results"
+        tests:
+          - accepted_values:
+              values: ['Consistent', 'Not a draw in results', 'Match not found in results']
+
+  - name: int_team_shootouts
+    description: "Grain : une ligne = une équipe ayant disputé au moins une séance de tirs au but."
+    columns:
+      - name: team
+        tests: [not_null, unique]
+      - name: shootouts_played
+        tests: [not_null]

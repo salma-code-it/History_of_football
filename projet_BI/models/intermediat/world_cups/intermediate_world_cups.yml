@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_world_cups
+    description: >
+      Éditions de la Coupe du monde avec noms d'équipes alignés sur results
+      (table de correspondance manuelle + former_names). Grain : une édition.
+    columns:
+      - name: world_cup_id
+        tests: [not_null, unique]
+      - name: world_cup_year
+        tests: [not_null, unique]
+      - name: edition_number
+        tests: [not_null, unique]
+      - name: champion_team
+        description: "Champion, nom aligné sur results"

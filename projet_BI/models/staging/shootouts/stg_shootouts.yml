@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_shootouts
+    description: >
+      Séances de tirs au but nettoyées et typées.
+      Grain : une ligne = une séance (un match au maximum par séance).
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "winner = home_team or winner = away_team"
+    columns:
+      - name: shootout_id
+        description: "Clé technique de la séance (hash de la date et des deux équipes, identique à match_id de stg_goalscorers)"
+        tests:
+          - not_null
+          - unique
+
+      - name: match_date
+        description: "Date du match"
+        tests:
+          - not_null
+
+      - name: home_team
+        description: "Équipe à domicile (même convention que results)"
+        tests:
+          - not_null
+
+      - name: away_team
+        description: "Équipe à l'extérieur"
+        tests:
+          - not_null
+
+      - name: winner
+        description: "Équipe qui a gagné la séance de tirs au but"
+        tests:
+          - not_null
+
+      - name: first_shooter
+        description: "Équipe qui a tiré en premier (NULL si l'information est inconnue)"
