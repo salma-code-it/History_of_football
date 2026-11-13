@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_team_name_history
+    description: "Grain : une ligne = une équipe (nom actuel) ayant déjà changé de nom."
+    columns:
+      - name: team
+        tests: [not_null, unique]
+      - name: nb_former_names
+        tests: [not_null]
+      - name: former_names
+        description: "Anciens noms séparés par ' | ', du plus ancien au plus récent"

@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_world_cup
+    description: "1 ligne par édition de la Coupe du monde."
+    columns:
+      - name: world_cup_key
+        tests: [unique, not_null]
+      - name: world_cup_year
+        tests: [unique, not_null]
+      - name: host_country
+        tests: [not_null]
+
+  - name: fct_world_cups
+    description: >
+      Grain : une édition. Les clés d'équipes pointent vers dim_team.
+      Les tests de relation sont en severity warn : un avertissement signale un nom
+      d'équipe à ajouter dans la table de correspondance de int_world_cups.
+    columns:
+      - name: world_cup_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_world_cup')
+              field: world_cup_key
+      - name: champion_team_key
+        tests:
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+              config:
+                severity: warn
+      - name: runner_up_team_key
+        tests:
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+              config:
+                severity: warn
+      - name: third_place_team_key
+        tests:
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+              config:
+                severity: warn
+      - name: fourth_place_team_key
+        tests:
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+              config:
+                severity: warn

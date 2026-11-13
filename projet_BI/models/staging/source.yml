@@ -53,3 +53,5 @@ sources:
         description: "1 séance de tirs au but. Non profilée dans 01_results_analysis.ipynb."
       - name: raw_former_names
         description: "Historique des changements de nom d'équipe. Non profilée dans 01_results_analysis.ipynb."
+      - name: raw_world_cups
+        description: "1 ligne = 1 édition de la Coupe du monde masculine. Chargée entièrement en texte (all_varchar)."

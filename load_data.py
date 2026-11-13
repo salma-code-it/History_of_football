@@ -14,7 +14,13 @@ files = {
     "goalscorers": "goalscorers.csv",
     "former_names": "former_names.csv",
     "ranking_fifa_historical": "ranking_fifa_historical.csv",
+    "world_cups": "WorldCups.csv",
 }
+
+# Fichiers lus entièrement en texte : DuckDB ne devine aucun type.
+# Pour WorldCups, la colonne Attendance contient des points comme séparateurs
+# de milliers (ex. 1.045.246) : le nettoyage se fait dans stg_world_cups.
+ALL_VARCHAR = {"world_cups"}
 
 for table_name, filename in files.items():
     csv_path = DATA_DIR / filename
@@ -22,13 +28,15 @@ for table_name, filename in files.items():
     if not csv_path.exists():
         raise FileNotFoundError(f"Fichier introuvable : {csv_path}")
 
+    options = ", all_varchar = true" if table_name in ALL_VARCHAR else ""
+
     # Charger les données brutes sans supprimer de lignes
     csv_path_sql = str(csv_path).replace("\\", "/")
     con.execute(
         f"""
         CREATE OR REPLACE TABLE raw_{table_name} AS
         SELECT *
-        FROM read_csv_auto('{csv_path_sql}',header = true)
+        FROM read_csv_auto('{csv_path_sql}', header = true{options})
         """
     )
 

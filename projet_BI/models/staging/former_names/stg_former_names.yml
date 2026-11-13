@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_former_names
+    description: >
+      Historique des changements de nom des équipes nationales.
+      Grain : une ligne = un ancien nom sur une période donnée.
+      Les noms de results.csv sont déjà les noms actuels : cette table sert d'enrichissement.
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "start_date <= end_date"
+    columns:
+      - name: former_name_id
+        description: "Clé technique (hash du nom actuel, de l'ancien nom et de la date de début)"
+        tests:
+          - not_null
+          - unique
+
+      - name: current_name
+        description: "Nom actuel de l'équipe (celui utilisé dans results)"
+        tests:
+          - not_null
+
+      - name: former_name
+        description: "Ancien nom de l'équipe"
+        tests:
+          - not_null
+
+      - name: start_date
+        description: "Début d'utilisation de l'ancien nom"
+        tests:
+          - not_null
+
+      - name: end_date
+        description: "Fin d'utilisation de l'ancien nom"
+        tests:
+          - not_null
