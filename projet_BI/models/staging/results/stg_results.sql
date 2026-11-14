@@ -26,17 +26,16 @@ sequenced AS (
         ) AS daily_match_seq
     FROM cleaned
 )
-
+,validated AS (
+    SELECT * FROM sequenced
+    WHERE match_date IS NOT NULL AND match_date <= current_date
+      AND home_team IS NOT NULL AND away_team IS NOT NULL
+      AND lower(home_team) <> lower(away_team)
+      AND home_score IS NOT NULL AND away_score IS NOT NULL
+)
 SELECT
-    -- La clé devient impossible à dupliquer grâce à daily_match_seq
-    {{ dbt_utils.generate_surrogate_key([
-        'match_date', 
-        'home_team', 
-        'away_team', 
-        'tournament',
-        'city',
-        'CAST(daily_match_seq AS VARCHAR)' 
-    ]) }} AS match_key,
-
-    *
-FROM sequenced
+    {{ dbt_utils.generate_surrogate_key(['match_date','home_team','away_team','tournament','city','CAST(daily_match_seq AS VARCHAR)']) }} AS match_key,
+    md5(concat_ws('|', cast(match_date as varchar), home_team, away_team)) AS match_id,
+    match_date, home_team, away_team, home_score, away_score,
+    tournament, city, country, neutral, daily_match_seq
+FROM validated

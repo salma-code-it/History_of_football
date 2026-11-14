@@ -1,4 +1,3 @@
--- fct_goals.sql =>grain : un but, uniquement les matchs liés à results)
 select
     g.goal_id,
     g.match_key,
@@ -7,7 +6,7 @@ select
     m.location_key,
     {{ dbt_utils.generate_surrogate_key(['g.credited_team']) }} as scoring_team_key,
     {{ dbt_utils.generate_surrogate_key(['g.opponent']) }}      as opponent_team_key,
-    case when g.is_individual_scorer then md5(trim(g.scorer)) end as player_key,
+    g.player_key,
     {{ dbt_utils.generate_surrogate_key(['g.goal_type']) }}     as goal_type_key,
     g.scoring_side,
     g.minute,

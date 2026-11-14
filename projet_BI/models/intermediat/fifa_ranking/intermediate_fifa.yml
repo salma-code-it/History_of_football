@@ -1,0 +1,54 @@
+version: 2
+models:
+  - name: int_team_name_map
+    description: "Correspondance nom source (FIFA, anciens noms) vers nom utilisé dans results."
+    columns:
+      - name: source_name
+        data_tests: [not_null, unique]
+      - name: standard_name
+        data_tests: [not_null]   # pas unique : plusieurs noms source -> même nom standard
+
+  - name: int_fifa_ranking
+    description: "Classement FIFA aligné sur les noms de results, avec rang final et variations recalculées. Grain : une équipe à une date."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [team, ranking_date]
+    columns:
+      - name: fifa_ranking_id
+        data_tests: [not_null, unique]
+      - name: fifa_rank
+        description: "Rang source, ou rang calculé sur les points si le rang source est manquant."
+        data_tests: [not_null]
+      - name: ranking_method
+        data_tests:
+          - accepted_values:
+              values: ['Pre-2018 method', 'Post-2018 method']
+      - name: results_link_status
+        data_tests:
+          - accepted_values:
+              values: ['Matched', 'Unmatched']
+
+  - name: int_team_fifa_summary
+    description: "Bilan FIFA par équipe (meilleur rang, éditions numéro 1, dernier classement)."
+    columns:
+      - name: team
+        data_tests: [not_null, unique]
+
+  - name: int_match_fifa_context
+    description: "Classement FIFA des deux équipes connu juste avant chaque match. Grain : un match."
+    columns:
+      - name: match_key
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('int_match_results')
+              field: match_key
+      - name: favorite_side
+        data_tests:
+          - accepted_values:
+              values: ['Home', 'Away', 'Equal', 'Unknown']
+      - name: result_vs_ranking
+        data_tests:
+          - accepted_values:
+              values: ['Favorite won', 'Draw', 'Upset', 'Unknown']

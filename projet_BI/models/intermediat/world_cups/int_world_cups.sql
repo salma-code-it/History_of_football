@@ -6,35 +6,7 @@ with world_cups as (
 ),
 
 -- 1) Différences de convention de nommage entre WorldCups et results
-manual_map as (
-
-    select * from (
-        values
-            ('Germany FR',     'Germany'),
-            ('Germany DR',     'German DR'),
-            ('Korea Republic', 'South Korea'),
-            ('Korea DPR',      'North Korea'),
-            ('IR Iran',        'Iran'),
-            ('USA',            'United States'),
-            ('China PR',       'China'),
-            ('Côte d''Ivoire', 'Ivory Coast')
-    ) as t(source_name, standard_name)
-
-),
-
--- 2) Anciens noms (Soviet Union, Zaire, Serbia and Montenegro...) via former_names.
---    Aucun ancien nom n'apparaît dans results : on les convertit donc vers le nom actuel.
-name_map as (
-
-    select source_name, standard_name from manual_map
-
-    union all
-
-    select former_name as source_name, current_name as standard_name
-    from {{ ref('stg_former_names') }}
-    where former_name not in (select source_name from manual_map)
-
-),
+name_map as (select source_name, standard_name from {{ ref('int_team_name_map') }}),
 
 resolved as (
 
