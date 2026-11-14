@@ -67,7 +67,8 @@ sides as (
 select
 
     *,
-
+    case when is_neutral then 'Neutral' else venue_role end        as venue_type,
+    md5(concat_ws('|', match_key, venue_role))                     as team_match_key,
     goals_for - goals_against as goal_difference,
 
     case

@@ -34,7 +34,7 @@ aggregated AS (
         COUNT(DISTINCT g.scorer) FILTER (WHERE g.is_individual_scorer = TRUE) AS distinct_scorers,
         -- Timing
         COUNT(g.goal_id) FILTER (WHERE g.minute IS NULL) AS goals_without_minute,
-        COUNT(g.goal_id) FILTER (WHERE g.minute >= 75) AS goals_after_75,
+        COUNT(g.goal_id) FILTER (WHERE g.minute > 75) AS goals_after_75,
         COUNT(g.goal_id) FILTER (WHERE g.match_half = 'First half') AS first_half_goals,
         COUNT(g.goal_id) FILTER (WHERE g.match_half = 'Second half') AS second_half_goals,
 

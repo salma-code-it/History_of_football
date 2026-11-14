@@ -3,5 +3,6 @@ venv/
 
 *.duckdb
 
-analysis_tables/03_fifa_ranking.ipynb
 logs/
+
+*.pbix

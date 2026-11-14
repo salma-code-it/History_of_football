@@ -29,10 +29,9 @@ team_statistics as (
         sum(clean_sheet_flag) as total_clean_sheets,
 
         -- Home and away statistics
-        sum(case when venue_role = 'Home' then 1 else 0 end) as home_matches,
-        sum(case when venue_role = 'Away' then 1 else 0 end) as away_matches,
-        -- Neutral matches
-        sum(case when is_neutral = true then 1 else 0 end) as neutral_matches,
+        sum(case when venue_type = 'Home'    then 1 else 0 end) as home_matches,
+        sum(case when venue_type = 'Away'    then 1 else 0 end) as away_matches,
+        sum(case when venue_type = 'Neutral' then 1 else 0 end) as neutral_matches,
         -- First and last match
         min(match_date) as first_match_date,
         max(match_date) as last_match_date

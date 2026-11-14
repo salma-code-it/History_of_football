@@ -236,7 +236,7 @@ classified as (
             when lower(tournament) like '%series%'
                 then 'International series'
 
-                        when lower(tournament) like '%copa bernardo%'
+            when lower(tournament) like '%copa bernardo%'
                  or lower(tournament) like '%copa del pac%'
                  or lower(tournament) like '%copa f%lix bogado%'
                  or lower(tournament) like '%copa ram%n castilla%'

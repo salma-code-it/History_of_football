@@ -1,5 +1,5 @@
 -- 1 ligne = 1 but
-{% set flip_own_goals = not var('own_goal_team_is_beneficiary', false) %}
+{% set flip_own_goals = not var('own_goal_team_is_beneficiary', true) %}
 
 WITH goals AS (
 
@@ -93,7 +93,10 @@ enriched AS (
             WHEN own_goal = TRUE THEN FALSE
             ELSE TRUE
         END AS is_individual_scorer,
-
+        CASE
+            WHEN scorer IS NOT NULL AND own_goal = FALSE
+            THEN MD5(LOWER(TRIM(scorer)))
+        END AS player_key,
         minute,
 
         CASE
@@ -111,13 +114,14 @@ enriched AS (
         CASE WHEN minute IS NULL THEN NULL WHEN minute <= 45 THEN FALSE ELSE TRUE END
             AS is_second_half,
 
-        CASE WHEN minute IS NULL THEN NULL WHEN minute >= 75 THEN TRUE ELSE FALSE END
+        CASE WHEN minute IS NULL THEN NULL WHEN minute > 75 THEN TRUE ELSE FALSE END
             AS is_after_75,
 
         CASE
             WHEN minute IS NULL THEN 'Unknown'
             WHEN minute <= 45 THEN 'First half'
-            ELSE 'Second half'
+            WHEN minute > 45 THEN 'Second half'
+            ELSE 'Extra time'
         END AS match_half,
 
         own_goal,

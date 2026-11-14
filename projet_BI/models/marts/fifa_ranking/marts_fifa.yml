@@ -1,0 +1,46 @@
+version: 2
+models:
+  - name: fct_fifa_ranking
+    description: "Grain : 1 équipe x 1 date de classement FIFA."
+    columns:
+      - name: fifa_ranking_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+              config:
+                severity: warn
+      - name: fifa_rank
+        data_tests: [not_null]
+
+  - name: fct_match_fifa_context
+    description: "Grain : 1 match, avec le classement FIFA connu avant le match."
+    columns:
+      - name: match_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('fct_matches')
+              field: match_key
+      - name: home_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key
+      - name: away_team_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_team')
+              field: team_key

@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: stg_fifa_ranking
+    description: "1 ligne = 1 équipe à 1 date de classement FIFA (noms FIFA bruts)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [team, ranking_date]
+    columns:
+      - name: fifa_ranking_id
+        data_tests: [unique, not_null]
+      - name: team
+        data_tests: [not_null]
+      - name: ranking_date
+        data_tests: [not_null]
+      - name: total_points
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: confederation
+        data_tests:
+          - accepted_values:
+              values: ['AFC', 'CAF', 'CONCACAF', 'CONMEBOL', 'OFC', 'UEFA']

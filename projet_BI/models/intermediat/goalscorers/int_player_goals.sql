@@ -1,9 +1,7 @@
 WITH individual_goals AS (
 
-    SELECT *
-    FROM {{ ref('int_goals_enriched') }}
-    WHERE scorer IS NOT NULL
-      AND is_individual_scorer = TRUE
+    SELECT * FROM {{ ref('int_goals_enriched') }}
+    WHERE is_individual_scorer = TRUE
 
 ),
 
@@ -11,7 +9,8 @@ player_stats AS (
 
     SELECT
 
-        TRIM(scorer) AS scorer,
+        player_key,
+        MODE(TRIM(scorer)) AS scorer,   -- graphie la plus fréquente
 
         COUNT(*) AS total_goals,
 
@@ -38,13 +37,11 @@ player_stats AS (
         COUNT(*) FILTER (WHERE scoring_side = 'Away') AS goals_credited_away
 
     FROM individual_goals
-    GROUP BY TRIM(scorer)
+    GROUP BY player_key
 
 )
 
 SELECT
-
-    MD5(scorer) AS player_key,
 
     *,
 
