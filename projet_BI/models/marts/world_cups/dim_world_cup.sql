@@ -5,5 +5,9 @@ select
     world_cup_decade,
     edition_number,
     host_country,
-    edition_label
+    edition_label,
+    champion_team,
+    runner_up_team,
+    third_place_team,
+    fourth_place_team
 from {{ ref('int_world_cups') }}
