@@ -83,17 +83,6 @@ Data from **Kaggle**, loaded into DuckDB (`raw_*` tables).
 
 ## 4. Architecture
 
-```mermaid
-flowchart LR
-  A[CSV Kaggle] --> B[(DuckDB<br/>raw_*)]
-  B --> C[dbt staging<br/>stg_*]
-  C --> D[dbt intermediate<br/>int_*]
-  D --> E[dbt marts<br/>dim_* / fct_*]
-  E --> F[export<br/>marts.xlsx]
-  F --> G[Power BI<br/>model + DAX measures]
-  E -.tests.-> H{{dbt tests<br/>~310}}
-```
-
 Indicative folder structure:
 
 ```text
@@ -107,7 +96,6 @@ projet_BI/
 │   └── marts/                  # dim_*.sql, fct_*.sql + yml
 ├── tests/                      # singular tests (goalscorers, results, fifa…)
 ├── notebooks/                  # 01 to 04: profiling and checks
-├── export_marts.py             # DuckDB → marts.xlsx
 ├── marts.xlsx                  # source of the Power BI report
 └── README.md
 ```
