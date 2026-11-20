@@ -1,0 +1,13 @@
+{
+  "name": "Football Dark",
+  "dataColors": ["#13A58A","#E9B95B","#AAB8C5","#2A7FB8","#E26D5C","#7B8FA6","#5CC8B0","#C79A3D"],
+  "background": "#183047", "foreground": "#F3F4F1", "tableAccent": "#13A58A",
+  "visualStyles": {
+    "page": {"*": {"background": [{"color": {"solid": {"color": "#101C2C"}}, "transparency": 0}]}},
+    "*": {"*": {
+      "background": [{"color": {"solid": {"color": "#183047"}}, "transparency": 0}],
+      "border": [{"show": true, "color": {"solid": {"color": "#2A4560"}}, "radius": 10}],
+      "title": [{"show": true, "fontColor": {"solid": {"color": "#F3F4F1"}}, "fontSize": 12, "fontFamily": "Segoe UI"}]
+    }}
+  }
+}
