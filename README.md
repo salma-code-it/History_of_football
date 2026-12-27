@@ -397,4 +397,3 @@ Then in Power BI: **Get data → Excel** (or **Refresh** if the report already e
 
 - Data: Kaggle datasets on international results (`results`, `goalscorers`, `shootouts`, `former_names`), the World Cup and the FIFA ranking — *to be completed with the exact links of the datasets used*.
 - Tools: DuckDB, dbt, dbt_utils, Power BI.
-- Author: *to be completed* — project carried out as part of a Master's in Business Intelligence.
