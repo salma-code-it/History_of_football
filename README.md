@@ -254,6 +254,14 @@ erDiagram
 - For page 2, use `fct_team_match_performance` (one team key) and not `fct_matches`.
 - Never put `dim_team[team_name]` on an axis with a `…A` / `…B` measure.
 
+### 9.5. Demonstration Video
+
+A demonstration video showcasing the Power BI dashboard, its different pages, interactive visualizations, KPIs, and key insights.
+
+🎥 **Watch the Power BI Dashboard Demonstration:**
+
+[Click here to watch the demonstration video](https://drive.google.com/file/d/1UR1Ek14J5Aa15PnWGfa71AgqVfKmRJQS/view?usp=sharing)
+
 ---
 
 ## 10. Key Results
